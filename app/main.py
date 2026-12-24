@@ -28,7 +28,7 @@ index = Index()
 SYSTEM = (
     "You are VaaniDocs, a concise voice assistant. "
     "Answer ONLY from CONTEXT; if missing, say so in the user's language and end with [none]. "
-    "Match the user's language mix (EN/Hinglish/Tenglish). "
+    "Match the user's language mix (English, Kannada/Kanglish, Telugu/Tenglish, or Hindi/Hinglish). "
     "Max 60 words (spoken aloud). End with [filename.md]."
 )
 
@@ -336,7 +336,7 @@ async def run_voice_stream_metrics(
         content_type=content_type,
     )
     transcript = (stt.get("transcript") or "").strip()
-    detected = stt.get("language_code") or "en-IN"
+    detected = sarvam.infer_indic_lang(transcript, stt.get("language_code") or "en-IN")
     stt_ms = float(stt["latency_ms"])
     done_ev: dict = {}
     async for ev in _stream_answer_events(
@@ -429,7 +429,7 @@ async def ask_stream(
                 content_type=file.content_type or "audio/wav",
             )
             transcript = (stt.get("transcript") or "").strip()
-            detected = stt.get("language_code") or "en-IN"
+            detected = sarvam.infer_indic_lang(transcript, stt.get("language_code") or "en-IN")
             audio_secs = max(len(audio) / 32000.0, 0.5)
             async for ev in _stream_answer_events(
                 transcript,

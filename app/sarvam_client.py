@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -394,7 +395,7 @@ async def async_transcribe_ws(
     Batch REST remains default because it needs no extra dependency and has
     consistent ~450 ms p50 latency for short 2-5 s questions.
     """
-    import websockets  # optional dependency
+    websockets = importlib.import_module("websockets")  # optional dependency
 
     t0 = time.perf_counter()
     url = (
@@ -528,12 +529,29 @@ async def async_synthesize_stream(
 # ---------------- Sentence buffering & helpers ----------------
 
 _SENT_END_RE = re.compile(r"([.!?।]+|\n)(?=\s|$)")
-_CITATION_TAG_RE = re.compile(r"\s*\[[^\]]+\.md\]\s*|\s*\[none\]\s*", re.IGNORECASE)
+_CITATION_TAG_RE = re.compile(r"\s*\[[^\]]*\.md\]\s*|\s*\[none\]\s*", re.IGNORECASE)
+_HAS_SPEAKABLE_RE = re.compile(r"[a-zA-Z0-9\u0900-\u097F\u0C00-\u0C7F\u0C80-\u0CFF]")
 
 
 def strip_citations_for_tts(text: str) -> str:
-    """Remove trailing [filename.md] / [none] tags so TTS doesn't read filenames."""
-    return _CITATION_TAG_RE.sub(" ", text or "").strip()
+    """Remove trailing [filename.md] / [none] tags and skip punctuation-only chunks."""
+    cleaned = _CITATION_TAG_RE.sub(" ", text or "").strip()
+    if not _HAS_SPEAKABLE_RE.search(cleaned):
+        return ""
+    return cleaned
+
+
+def infer_indic_lang(transcript: str, detected: str) -> str:
+    """Correct close-call en-IN detections when codemix transcript has Indic script."""
+    if detected and detected != "en-IN" and detected != "unknown":
+        return detected
+    if re.search(r"[\u0C80-\u0CFF]", transcript):
+        return "kn-IN"
+    if re.search(r"[\u0C00-\u0C7F]", transcript):
+        return "te-IN"
+    if re.search(r"[\u0900-\u097F]", transcript):
+        return "hi-IN"
+    return detected or "en-IN"
 
 
 class SentenceBuffer:

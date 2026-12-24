@@ -17,6 +17,10 @@ eval/.live_cache*.json
 eval/.bench_runs.json
 docs/raw/*.pdf
 
+# Local personal drafts (kept locally, not pushed to public repo)
+DEMO_SCRIPT.md
+OUTREACH.md
+
 # OS / editors
 .DS_Store
 .vscode/

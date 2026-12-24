@@ -11,4 +11,4 @@ jobs:
     steps:
       - name: Ping /health
         run: |
-          curl -fsS --max-time 30 https://vaanidocs.onrender.com/health
+          curl -fsS --max-time 60 https://vaanidocs-0snm.onrender.com/health

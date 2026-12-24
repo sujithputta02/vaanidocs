@@ -27,260 +27,87 @@
       min-height: 100vh;
       line-height: 1.5;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 28px 16px 56px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.7rem;
-      letter-spacing: -0.02em;
-    }
-    .subtitle {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-    .status-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 16px 56px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
     }
     .pill.live { color: var(--ok); border-color: rgba(34,197,94,.35); }
     .pill.mock { color: #fbbf24; border-color: rgba(251,191,36,.35); }
+    .pill.stage-active { color: var(--accent-2); border-color: rgba(56,189,248,.45); }
+    .pill.stage-speaking { color: var(--ok); border-color: rgba(34,197,94,.45); }
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
     }
-    .voice-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .voice-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     button {
-      font: inherit;
-      font-weight: 600;
-      border: 0;
-      border-radius: 999px;
-      cursor: pointer;
+      font: inherit; font-weight: 600; border: 0; border-radius: 999px; cursor: pointer;
       transition: transform .1s ease, opacity .15s ease, background .15s ease;
     }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    #rec {
-      background: var(--accent);
-      color: #fff;
-      padding: 12px 22px;
-      font-size: 0.96rem;
-    }
-    #rec.rec {
-      background: var(--danger);
-      box-shadow: 0 0 0 0 rgba(239,68,68,.55);
-      animation: pulse 1.3s infinite;
-    }
+    #rec { background: var(--accent); color: #fff; padding: 12px 22px; font-size: 0.96rem; }
+    #rec.rec { background: var(--danger); animation: pulse 1.3s infinite; }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(239,68,68,.55); }
       70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
       100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
     }
-    #recTimer {
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    #recTimer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.88rem; }
     .reset-btn {
-      margin-left: auto;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 14px;
-      font-size: 0.82rem;
+      margin-left: auto; background: transparent; color: var(--muted);
+      border: 1px solid var(--border); padding: 7px 14px; font-size: 0.82rem;
     }
     .reset-btn:hover { color: var(--text); border-color: var(--muted); }
-    .text-row {
-      display: flex;
-      gap: 10px;
-    }
+    .text-row { display: flex; gap: 10px; }
     input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      outline: none;
+      flex: 1; min-width: 0; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; outline: none;
     }
     input[type="text"]:focus { border-color: var(--accent-2); }
-    #ask {
-      background: var(--accent-2);
-      color: #06131f;
-      padding: 0 22px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
+    #ask { background: var(--accent-2); color: #06131f; padding: 0 22px; border-radius: 10px; font-size: 0.92rem; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .chip {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      font-weight: 500;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 11px; font-size: 0.78rem; font-weight: 500;
     }
     .chip:hover { color: var(--text); border-color: var(--accent-2); }
     .error-box {
-      display: none;
-      background: rgba(239,68,68,.12);
-      border: 1px solid rgba(239,68,68,.4);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
+      display: none; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4);
+      color: #fca5a5; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.9rem;
     }
     .error-box.show { display: block; }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      background: rgba(56,189,248,.14);
-      color: var(--accent-2);
-      border: 1px solid rgba(56,189,248,.3);
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: rgba(56,189,248,.14); color: var(--accent-2); border: 1px solid rgba(56,189,248,.3);
     }
-    .badge.cost {
-      background: rgba(249,115,22,.14);
-      color: #fdba74;
-      border-color: rgba(249,115,22,.3);
-    }
+    .badge.cost { background: rgba(249,115,22,.14); color: #fdba74; border-color: rgba(249,115,22,.3); }
+    .badge.fast { background: rgba(34,197,94,.14); color: #86efac; border-color: rgba(34,197,94,.3); }
     .transcript {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin: 0 0 12px;
-      padding: 10px 12px;
-      border-left: 3px solid var(--accent-2);
-      background: rgba(255,255,255,.02);
-      border-radius: 0 8px 8px 0;
+      color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; padding: 10px 12px;
+      border-left: 3px solid var(--accent-2); background: rgba(255,255,255,.02); border-radius: 0 8px 8px 0;
     }
-    .answer {
-      font-size: 1.06rem;
-      margin: 0 0 14px;
-    }
-    audio {
-      width: 100%;
-      margin: 4px 0 14px;
-      height: 40px;
-    }
+    .answer { font-size: 1.06rem; margin: 0 0 12px; min-height: 1.5em; }
     .section-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 14px 0 8px;
-      font-weight: 600;
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin: 14px 0 8px; font-weight: 600;
     }
-    .lat-grid {
-      display: grid;
-      gap: 8px;
-    }
-    .lat-row {
-      display: grid;
-      grid-template-columns: 78px 1fr 56px;
-      gap: 10px;
-      align-items: center;
-      font-size: 0.82rem;
-    }
-    .lat-track {
-      height: 8px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .lat-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      min-width: 2%;
-    }
-    .citations {
-      display: grid;
-      gap: 8px;
-    }
-    .cit {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.84rem;
-    }
-    .cit summary {
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 600;
-    }
-    .cit p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-    .loading {
-      color: var(--muted);
-      font-size: 0.92rem;
-      padding: 18px;
-      text-align: center;
-    }
-    footer {
-      margin-top: 24px;
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-align: center;
-    }
+    .lat-grid { display: grid; gap: 7px; }
+    .lat-row { display: grid; grid-template-columns: 105px 1fr 64px; gap: 10px; align-items: center; font-size: 0.8rem; }
+    .lat-track { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .lat-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); min-width: 2%; }
+    .citations { display: grid; gap: 8px; }
+    .cit { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.84rem; }
+    .cit summary { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .cit p { margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 0.78rem; text-align: center; }
     @media (max-width: 560px) {
       .text-row { flex-direction: column; }
       #ask { padding: 12px; }
@@ -293,11 +120,12 @@
     <header>
       <div>
         <h1>🎙️ VaaniDocs</h1>
-        <p class="subtitle">Saaras v3 ASR → Hybrid Retrieval → Sarvam-105B → Bulbul v3 TTS</p>
+        <p class="subtitle">Saaras v3 → BM25 → Streaming Sarvam LLM → Streaming Bulbul v3 TTS</p>
       </div>
       <div class="status-row">
+        <span class="pill" id="stagePill">Idle</span>
         <span class="pill" id="modePill">Checking…</span>
-        <span class="pill" id="chunksPill">Docs: —</span>
+        <span class="pill" id="modelPill">Model: —</span>
       </div>
     </header>
 
@@ -305,7 +133,7 @@
       <div class="voice-bar">
         <button id="rec" aria-label="Record question">● Record question</button>
         <span id="recTimer"></span>
-        <button class="reset-btn" id="resetBtn" title="Clear last 3 turns of conversation memory">↺ Reset chat (<span id="turns">0</span>/3)</button>
+        <button class="reset-btn" id="resetBtn" title="Clear last 3 turns of conversation memory">↺ Reset (<span id="turns">0</span>/3)</button>
       </div>
 
       <div class="text-row">
@@ -316,8 +144,8 @@
       <div class="chips" aria-label="Sample questions">
         <button class="chip" data-q="Exam fees last date eppudu fine lekunda?" data-lang="te-IN">Tenglish: Exam fees</button>
         <button class="chip" data-q="Hostel gate kitne baje band hota hai?" data-lang="hi-IN">Hinglish: Hostel gate</button>
-        <button class="chip" data-q="Revaluation fee entha and hall ticket eppudu istaru?" data-lang="te-IN">Tenglish: Revaluation</button>
-        <button class="chip" data-q="Canteen lo biryani price entha?" data-lang="te-IN">Refusal test: Biryani</button>
+        <button class="chip" data-q="Revaluation fee entha and photocopy cost entha?" data-lang="te-IN">Tenglish: Revaluation</button>
+        <button class="chip" data-q="Canteen lo biryani price entha?" data-lang="te-IN">Refusal: Biryani</button>
       </div>
     </div>
 
@@ -325,14 +153,65 @@
     <div id="out"></div>
 
     <footer>
-      Built by Sujith Putta (DSU Bengaluru) · Powered by Sarvam AI APIs · Per-query INR cost uses indicative public rates.
+      Built by Sujith Putta (DSU Bengaluru) · Streaming voice pipeline on Sarvam AI · Client resamples mic audio to 16 kHz mono WAV.
     </footer>
   </div>
 
   <script>
     const sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     let mr = null, chunks = [], timerHandle = null, recStart = 0, activeStream = null;
+    let activeAbort = null;
 
+    // Gapless Web Audio API playback queue with barge-in stop().
+    class AudioQueue {
+      constructor() {
+        this.ctx = null;
+        this.nextTime = 0;
+        this.sources = [];
+        this.pending = 0;
+        this.chain = Promise.resolve();
+      }
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      enqueueBase64(b64, onFirstPlay) {
+        const ctx = this.ensure();
+        if (!ctx || !b64) return;
+        this.chain = this.chain.then(async () => {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const buf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          const startAt = Math.max(ctx.currentTime + 0.01, this.nextTime);
+          this.nextTime = startAt + buf.duration;
+          this.sources.push(src);
+          this.pending++;
+          if (onFirstPlay) onFirstPlay();
+          src.onended = () => {
+            this.pending = Math.max(0, this.pending - 1);
+            if (this.pending === 0 && stagePill.textContent === 'Speaking') setStage('Idle');
+          };
+          src.start(startAt);
+        }).catch(() => {});
+      }
+      stop() {
+        this.sources.forEach(s => { try { s.stop(); } catch {} });
+        this.sources = [];
+        this.pending = 0;
+        this.nextTime = 0;
+        this.chain = Promise.resolve();
+      }
+    }
+
+    const audioQ = new AudioQueue();
     const out = document.getElementById('out');
     const errBox = document.getElementById('errBox');
     const recBtn = document.getElementById('rec');
@@ -340,36 +219,80 @@
     const qInput = document.getElementById('q');
     const recTimer = document.getElementById('recTimer');
     const turnsEl = document.getElementById('turns');
+    const stagePill = document.getElementById('stagePill');
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
       }[c]));
     }
+    function setStage(label) {
+      stagePill.textContent = label;
+      stagePill.className = 'pill' + (
+        label === 'Speaking' ? ' stage-speaking' :
+        (label !== 'Idle' ? ' stage-active' : '')
+      );
+    }
+    function showError(msg) { errBox.textContent = msg; errBox.classList.add('show'); }
+    function clearError() { errBox.textContent = ''; errBox.classList.remove('show'); }
 
-    function showError(msg) {
-      errBox.textContent = msg;
-      errBox.classList.add('show');
-    }
-    function clearError() {
-      errBox.textContent = '';
-      errBox.classList.remove('show');
-    }
-    function setBusy(busy, label) {
-      askBtn.disabled = busy;
-      recBtn.disabled = busy && !(mr && mr.state === 'recording');
-      if (busy) {
-        out.innerHTML = `<div class="panel loading">${esc(label || 'Thinking…')}</div>`;
+    function bargeIn() {
+      audioQ.stop();
+      if (activeAbort) {
+        activeAbort.abort();
+        activeAbort = null;
       }
     }
 
+    // Resample recorded Blob to 16 kHz mono 16-bit PCM WAV client-side.
+    async function blobToWav16k(blob) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!AC || !OAC) return blob;
+      const raw = await blob.arrayBuffer();
+      const tmp = new AC();
+      const decoded = await tmp.decodeAudioData(raw.slice(0));
+      tmp.close().catch(() => {});
+      const targetRate = 16000;
+      const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+      const offline = new OAC(1, frameCount, targetRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      const pcm = rendered.getChannelData(0);
+      const wavBuf = new ArrayBuffer(44 + pcm.length * 2);
+      const view = new DataView(wavBuf);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + pcm.length * 2, true);
+      writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true); view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, pcm.length * 2, true);
+      for (let i = 0; i < pcm.length; i++) {
+        const s = Math.max(-1, Math.min(1, pcm[i]));
+        view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([wavBuf], {type: 'audio/wav'});
+    }
+
     function renderLatency(lat) {
-      const stages = [['stt', 'STT'], ['retrieval', 'Retrieval'], ['llm', 'LLM'], ['tts', 'TTS']];
+      const stages = [
+        ['stt', 'STT'],
+        ['retrieval', 'Retrieval'],
+        ['llm_ttft', 'LLM TTFT'],
+        ['llm_total', 'LLM Total'],
+        ['tts_first_byte', 'TTS 1st Byte'],
+        ['tts_total', 'TTS Total'],
+        ['first_audio', 'First Audio'],
+        ['total', 'Total E2E'],
+      ];
       const rows = stages.filter(([k]) => lat && lat[k] !== undefined);
       const maxMs = Math.max(10, ...rows.map(([k]) => Number(lat[k]) || 0));
-      const total = rows.reduce((acc, [k]) => acc + (Number(lat[k]) || 0), 0);
       return `
-        <div class="section-label">Latency breakdown (${total} ms total)</div>
+        <div class="section-label">Latency breakdown (ms)</div>
         <div class="lat-grid">
           ${rows.map(([k, label]) => {
             const v = Number(lat[k]) || 0;
@@ -383,53 +306,88 @@
         </div>`;
     }
 
-    function show(d) {
-      clearError();
-      if (d.session_turns !== undefined) turnsEl.textContent = String(d.session_turns);
-      const langBadge = d.detected_language ? `<span class="badge">${esc(d.detected_language)}</span>` : '';
-      const costBadge = d.est_cost_inr !== undefined ? `<span class="badge cost">est. ₹${Number(d.est_cost_inr).toFixed(4)}</span>` : '';
-      const mockNote = d.mock ? `<span class="pill mock">MOCK MODE</span>` : '';
-      const cachedNote = d.tts_cached ? `<span class="pill">TTS cached</span>` : '';
+    async function consumeStream(response) {
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.detail || `Request failed (${response.status})`);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      let state = { meta: {}, answer: '', firstPlayCalled: false, clientFirstAudio: null };
+      const tStart = performance.now();
 
-      const citationsHtml = (d.citations && d.citations.length)
-        ? d.citations.map(c => `
-            <details class="cit">
-              <summary>
-                <span>${esc(c.source)}${c.heading ? ' · ' + esc(c.heading) : ''}</span>
-                <span style="color:var(--muted)">score ${esc(c.score)}</span>
-              </summary>
-              <p>${esc(c.text)}</p>
-            </details>`).join('')
-        : '<div class="cit" style="color:var(--muted)">No matching document chunks retrieved.</div>';
-
-      out.innerHTML = `
-        <div class="panel">
-          <div class="card-head">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              ${langBadge}
-              ${costBadge}
-              ${cachedNote}
-              ${mockNote}
+      const paint = (doneObj) => {
+        const m = state.meta;
+        const langBadge = m.detected_language ? `<span class="badge">${esc(m.detected_language)}</span>` : '';
+        const firstMs = doneObj ? doneObj.latency_ms?.first_audio : state.clientFirstAudio;
+        const firstBadge = firstMs !== null && firstMs !== undefined ? `<span class="badge fast">1st audio ${Math.round(firstMs)} ms</span>` : '';
+        const costBadge = doneObj && doneObj.est_cost_inr !== undefined ? `<span class="badge cost">est. ₹${Number(doneObj.est_cost_inr).toFixed(4)}</span>` : '';
+        const cacheBadge = (m.cache_hit || (doneObj && doneObj.cache_hit)) ? `<span class="pill">cache hit</span>` : '';
+        const mockBadge = m.mock ? `<span class="pill mock">MOCK</span>` : '';
+        const cits = m.citations || [];
+        const citationsHtml = cits.length
+          ? cits.map(c => `<details class="cit"><summary><span>${esc(c.source)}${c.heading ? ' · ' + esc(c.heading) : ''}</span><span style="color:var(--muted)">score ${esc(c.score)}</span></summary><p>${esc(c.text)}</p></details>`).join('')
+          : '<div class="cit" style="color:var(--muted)">No matching chunks.</div>';
+        out.innerHTML = `
+          <div class="panel">
+            <div class="card-head">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${langBadge}${firstBadge}${costBadge}${cacheBadge}${mockBadge}</div>
+              <span style="font-size:0.78rem;color:var(--muted)">${esc(m.model || '')}</span>
             </div>
-            <span style="font-size:0.78rem;color:var(--muted)">${esc(d.retrieval_mode || 'bm25')} retrieval</span>
-          </div>
-          ${d.transcript ? `<div class="transcript"><strong>Transcript:</strong> ${esc(d.transcript)}</div>` : ''}
-          <p class="answer">${esc(d.answer)}</p>
-          ${d.audio_b64 ? `<audio controls autoplay src="data:audio/wav;base64,${d.audio_b64}"></audio>` : ''}
-          ${renderLatency(d.latency_ms)}
-          <div class="section-label">Citations (${(d.citations || []).length})</div>
-          <div class="citations">${citationsHtml}</div>
-        </div>`;
+            ${m.transcript ? `<div class="transcript"><strong>Transcript:</strong> ${esc(m.transcript)}</div>` : ''}
+            <p class="answer">${esc(state.answer || '…')}</p>
+            ${doneObj ? renderLatency(doneObj.latency_ms) : ''}
+            <div class="section-label">Citations (${cits.length})</div>
+            <div class="citations">${citationsHtml}</div>
+          </div>`;
+      };
+
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, {stream: true});
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const ev = JSON.parse(line);
+          if (ev.type === 'status') {
+            setStage(ev.stage === 'transcribing' ? 'Transcribing' : 'Thinking');
+          } else if (ev.type === 'meta') {
+            state.meta = ev;
+            setStage('Thinking');
+            paint(null);
+          } else if (ev.type === 'token') {
+            state.answer += ev.text;
+            paint(null);
+          } else if (ev.type === 'audio') {
+            audioQ.enqueueBase64(ev.b64, () => {
+              if (!state.firstPlayCalled) {
+                state.firstPlayCalled = true;
+                state.clientFirstAudio = performance.now() - tStart;
+                setStage('Speaking');
+              }
+            });
+          } else if (ev.type === 'done') {
+            state.answer = ev.answer || state.answer;
+            if (ev.session_turns !== undefined) turnsEl.textContent = String(ev.session_turns);
+            paint(ev);
+            if (audioQ.pending === 0) setStage('Idle');
+          } else if (ev.type === 'error') {
+            throw new Error(ev.detail || 'Streaming error');
+          }
+        }
+      }
     }
 
     async function loadHealth() {
       try {
-        const r = await fetch('/health');
-        const h = await r.json();
+        const h = await (await fetch('/health')).json();
         const modePill = document.getElementById('modePill');
-        modePill.textContent = h.mock_mode ? 'Mock Mode (no API key)' : 'Live Sarvam API';
+        modePill.textContent = h.mock_mode ? 'Mock Mode' : 'Live Sarvam';
         modePill.className = 'pill ' + (h.mock_mode ? 'mock' : 'live');
-        document.getElementById('chunksPill').textContent = `Chunks: ${h.chunks} (${h.retrieval_mode || 'bm25'})`;
+        document.getElementById('modelPill').textContent = h.chat_model || '—';
       } catch {
         document.getElementById('modePill').textContent = 'Offline';
       }
@@ -439,80 +397,61 @@
       const q = (question ?? qInput.value).trim();
       if (!q) { showError('Please enter a question first.'); return; }
       clearError();
-      setBusy(true, 'Retrieving documents & calling Sarvam-105B…');
+      bargeIn();
+      activeAbort = new AbortController();
+      setStage('Thinking');
       try {
-        const r = await fetch('/ask-text', {
+        const r = await fetch('/ask-text-stream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            question: q,
-            language_code: languageCode || 'en-IN',
-            session_id: sessionId,
-            use_tts: true
-          })
+          body: JSON.stringify({question: q, language_code: languageCode || 'en-IN', session_id: sessionId}),
+          signal: activeAbort.signal,
         });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.detail || `Request failed (${r.status})`);
-        show(data);
+        await consumeStream(r);
       } catch (err) {
-        out.innerHTML = '';
-        showError(`API error: ${err.message}`);
+        if (err.name !== 'AbortError') showError(`API error: ${err.message}`);
+        setStage('Idle');
       } finally {
-        setBusy(false);
+        activeAbort = null;
       }
     }
 
     askBtn.onclick = () => askText();
-    qInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') askText();
-    });
+    qInput.addEventListener('keydown', e => { if (e.key === 'Enter') askText(); });
     document.querySelectorAll('.chip').forEach(btn => {
-      btn.onclick = () => {
-        qInput.value = btn.dataset.q;
-        askText(btn.dataset.q, btn.dataset.lang);
-      };
+      btn.onclick = () => { qInput.value = btn.dataset.q; askText(btn.dataset.q, btn.dataset.lang); };
     });
 
     document.getElementById('resetBtn').onclick = async () => {
+      bargeIn();
       const fd = new FormData();
       fd.append('session_id', sessionId);
       await fetch('/reset-session', {method: 'POST', body: fd});
-      turnsEl.textContent = '0';
-      out.innerHTML = '';
-      clearError();
+      turnsEl.textContent = '0'; out.innerHTML = ''; clearError(); setStage('Idle');
     };
 
     function stopStream() {
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
-      if (timerHandle) {
-        clearInterval(timerHandle);
-        timerHandle = null;
-      }
+      if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
+      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
       recTimer.textContent = '';
     }
 
     recBtn.onclick = async () => {
       if (mr && mr.state === 'recording') {
-        mr.stop();
-        recBtn.textContent = '● Record question';
-        recBtn.classList.remove('rec');
-        return;
+        mr.stop(); recBtn.textContent = '● Record question'; recBtn.classList.remove('rec'); return;
       }
       clearError();
+      bargeIn(); // Immediately stop current playback on new recording.
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError('Microphone recording is not supported in this browser. Try typing your question below.');
+        showError('Microphone recording is not supported in this browser. Type your question below.');
         return;
       }
       try {
         activeStream = await navigator.mediaDevices.getUserMedia({audio: true});
       } catch (err) {
-        const msg = err.name === 'NotAllowedError'
-          ? 'Microphone permission was denied. Allow mic access in your browser settings, or type your question below.'
-          : `Could not access microphone: ${err.message}`;
-        showError(msg);
+        showError(err.name === 'NotAllowedError'
+          ? 'Microphone permission was denied. Allow mic access or type your question below.'
+          : `Could not access microphone: ${err.message}`);
         return;
       }
       chunks = [];
@@ -521,31 +460,28 @@
       mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       mr.onstop = async () => {
         stopStream();
-        const blobType = mr.mimeType || 'audio/webm';
-        const ext = blobType.includes('ogg') ? 'ogg' : blobType.includes('wav') ? 'wav' : 'webm';
-        const fd = new FormData();
-        fd.append('file', new Blob(chunks, {type: blobType}), `question.${ext}`);
-        fd.append('session_id', sessionId);
-        setBusy(true, 'Transcribing with Saaras v3 → Retrieving → Sarvam-105B → Bulbul v3…');
+        setStage('Transcribing');
+        activeAbort = new AbortController();
         try {
-          const r = await fetch('/ask', {method: 'POST', body: fd});
-          const data = await r.json();
-          if (!r.ok) throw new Error(data.detail || `Voice request failed (${r.status})`);
-          show(data);
+          const rawBlob = new Blob(chunks, {type: mr.mimeType || 'audio/webm'});
+          const wavBlob = await blobToWav16k(rawBlob);
+          const fd = new FormData();
+          fd.append('file', wavBlob, 'question.wav');
+          fd.append('session_id', sessionId);
+          const r = await fetch('/ask-stream', {method: 'POST', body: fd, signal: activeAbort.signal});
+          await consumeStream(r);
         } catch (err) {
-          out.innerHTML = '';
-          showError(`Voice API error: ${err.message}`);
+          if (err.name !== 'AbortError') showError(`Voice API error: ${err.message}`);
+          setStage('Idle');
         } finally {
-          setBusy(false);
+          activeAbort = null;
         }
       };
-      mr.start();
-      recStart = Date.now();
-      recBtn.textContent = '■ Stop & ask';
-      recBtn.classList.add('rec');
+      mr.start(); recStart = Date.now();
+      setStage('Listening');
+      recBtn.textContent = '■ Stop & ask'; recBtn.classList.add('rec');
       timerHandle = setInterval(() => {
-        const secs = Math.floor((Date.now() - recStart) / 1000);
-        recTimer.textContent = `Recording… ${secs}s`;
+        recTimer.textContent = `Recording… ${Math.floor((Date.now() - recStart) / 1000)}s`;
       }, 250);
     };
 

@@ -292,3 +292,68 @@ def test_eval_normalized_kannada_numbers():
     assert _fact_present("CGPA above 9.0", "CGPA 9.0 mele irabeku", normalized=True)
     assert _fact_present("seven days", "eelu dina modalu", normalized=True)
     assert not _fact_present("four books", "Library nalli eradu books", normalized=True)
+
+
+# ---------- Abuse protection, display citation stripping & typed lang detection ----------
+
+def test_strip_citations_for_display():
+    assert sarvam.strip_citations_for_display("15 Jan 2027. [sample-college-rules.md] [none]") == "15 Jan 2027."
+    assert sarvam.strip_citations_for_display("No info found. [none]") == "No info found."
+
+
+def test_infer_lang_from_text_cues():
+    from app.query_expand import infer_lang_from_text
+
+    assert infer_lang_from_text("Exam fees katbeku last date yavaga, fine illa de?") == "kn-IN"
+    assert infer_lang_from_text("Exam fees last date eppudu fine lekunda?") == "te-IN"
+    assert infer_lang_from_text("Hostel gate kitne baje band hota hai?") == "hi-IN"
+    assert infer_lang_from_text("What is the hostel gate closing time?") == "en-IN"
+    assert infer_lang_from_text("Attendance ಎಷ್ಟು percent ಬೇಕು?") == "kn-IN"
+
+
+def test_typed_kanglish_question_uses_kn_in_when_default_en_in():
+    main._RATE_BUCKETS.clear()
+    client = TestClient(main.app)
+    with patch("app.main.sarvam.chat", return_value={"text": "15 Jan 2027 [sample-college-rules.md] [none]", "usage": {"total_tokens": 20}, "latency_ms": 100}), \
+         patch("app.main.sarvam.synthesize", return_value={"audio_b64": "", "latency_ms": 0, "cached": False}) as m_tts:
+        r = client.post("/ask-text", json={"question": "Exam fees katbeku last date yavaga, fine illa de?", "language_code": "en-IN"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["detected_language"] == "kn-IN"
+    assert "[none]" not in body["answer"]
+    assert "[sample-college-rules.md]" not in body["answer"]
+    assert m_tts.call_args.kwargs["language_code"] == "kn-IN"
+    main._RATE_BUCKETS.clear()
+
+
+def test_rate_limit_returns_429():
+    main._RATE_BUCKETS.clear()
+    client = TestClient(main.app)
+    with patch("app.main.sarvam.chat", return_value={"text": "ok [sample-college-rules.md]", "usage": {"total_tokens": 1}, "latency_ms": 1}), \
+         patch("app.main.sarvam.synthesize", return_value={"audio_b64": "", "latency_ms": 0, "cached": False}):
+        for i in range(10):
+            r = client.post("/ask-text", json={"question": f"hi {i}"})
+            assert r.status_code == 200
+        blocked = client.post("/ask-text", json={"question": "one too many"})
+        assert blocked.status_code == 429
+        assert "Rate limit" in blocked.json()["detail"]
+    main._RATE_BUCKETS.clear()
+
+
+def test_oversize_audio_returns_413():
+    main._RATE_BUCKETS.clear()
+    client = TestClient(main.app)
+    big = b"0" * (main.MAX_AUDIO_BYTES + 1)
+    r = client.post("/ask", files={"file": ("big.wav", big, "audio/wav")})
+    assert r.status_code == 413
+    r2 = client.post("/ask-stream", files={"file": ("big.wav", big, "audio/wav")})
+    assert r2.status_code == 413
+    main._RATE_BUCKETS.clear()
+
+
+def test_oversize_question_returns_422():
+    main._RATE_BUCKETS.clear()
+    client = TestClient(main.app)
+    r = client.post("/ask-text", json={"question": "a" * 501})
+    assert r.status_code == 422
+    main._RATE_BUCKETS.clear()

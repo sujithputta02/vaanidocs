@@ -1,0 +1,13 @@
+fastapi          # HTTP API server and static UI serving
+uvicorn          # ASGI server
+httpx            # Thin REST client for Sarvam AI APIs
+python-multipart # Audio file upload handling (/ask)
+pydantic         # Request/response validation
+python-dotenv    # Load SARVAM_API_KEY from local .env
+pypdf            # Extract text from PDFs in scripts/ingest_pdf.py
+pytest           # Test suite
+
+# Optional for hybrid BM25 + dense embedding retrieval (not enabled by default
+# to keep Docker image small and fit inside Render's 512 MB free tier):
+# numpy
+# sentence-transformers

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: vaanidocs
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: DISABLE_EMBEDDINGS
+        value: "1"
+      - key: SARVAM_TTS_SPEAKER
+        value: shubh

@@ -533,9 +533,14 @@ _CITATION_TAG_RE = re.compile(r"\s*\[[^\]]*\.md\]\s*|\s*\[none\]\s*", re.IGNOREC
 _HAS_SPEAKABLE_RE = re.compile(r"[a-zA-Z0-9\u0900-\u097F\u0C00-\u0C7F\u0C80-\u0CFF]")
 
 
+def strip_citations_for_display(text: str) -> str:
+    """Remove inline/trailing [filename.md] and [none] tags from UI answer text."""
+    return re.sub(r"\s{2,}", " ", _CITATION_TAG_RE.sub(" ", text or "")).strip()
+
+
 def strip_citations_for_tts(text: str) -> str:
     """Remove trailing [filename.md] / [none] tags and skip punctuation-only chunks."""
-    cleaned = _CITATION_TAG_RE.sub(" ", text or "").strip()
+    cleaned = strip_citations_for_display(text)
     if not _HAS_SPEAKABLE_RE.search(cleaned):
         return ""
     return cleaned

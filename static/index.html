@@ -227,6 +227,9 @@
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
       }[c]));
     }
+    function stripCitationTags(s) {
+      return String(s ?? '').replace(/\s*\[[^\]]*\.md\]\s*|\s*\[none\]\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+    }
     function setStage(label) {
       stagePill.textContent = label;
       stagePill.className = 'pill' + (
@@ -337,7 +340,7 @@
               <span style="font-size:0.78rem;color:var(--muted)">${esc(m.model || '')}</span>
             </div>
             ${m.transcript ? `<div class="transcript"><strong>Transcript:</strong> ${esc(m.transcript)}</div>` : ''}
-            <p class="answer">${esc(state.answer || '…')}</p>
+            <p class="answer">${esc(stripCitationTags(state.answer) || '…')}</p>
             ${doneObj ? renderLatency(doneObj.latency_ms) : ''}
             <div class="section-label">Citations (${cits.length})</div>
             <div class="citations">${citationsHtml}</div>

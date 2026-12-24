@@ -13,12 +13,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import sarvam_client as sarvam
-from .query_expand import expand
+from .query_expand import expand, infer_lang_from_text
 from .retrieval import Index
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -36,10 +36,46 @@ MAX_TURNS = 3
 MAX_CONTEXT_CHARS = 1200
 TOP_K = 3
 ANSWER_CACHE_TTL = int(os.getenv("ANSWER_CACHE_TTL_SECONDS", "300"))
+MAX_AUDIO_BYTES = 5 * 1024 * 1024  # 5 MB upload limit
+MAX_QUESTION_CHARS = 500
+RATE_LIMIT_REQUESTS = int(os.getenv("RATE_LIMIT_PER_MIN", "10"))
+RATE_LIMIT_WINDOW_SECS = 60.0
 
 _MEMORY: dict[str, deque[dict[str, str]]] = defaultdict(lambda: deque(maxlen=MAX_TURNS * 2))
 _ANSWER_CACHE: dict[str, tuple[float, dict]] = {}
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
 _NORM_RE = re.compile(r"\s+")
+
+
+def _client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _check_rate_limit(request: Request) -> None:
+    if RATE_LIMIT_REQUESTS <= 0:
+        return
+    ip = _client_ip(request)
+    now = time.monotonic()
+    bucket = _RATE_BUCKETS[ip]
+    cutoff = now - RATE_LIMIT_WINDOW_SECS
+    while bucket and bucket[0] <= cutoff:
+        bucket.popleft()
+    if len(bucket) >= RATE_LIMIT_REQUESTS:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded ({RATE_LIMIT_REQUESTS} requests per minute). Please wait a moment and try again.",
+        )
+    bucket.append(now)
+
+
+def _resolve_text_lang(question: str, requested_lang: str | None) -> str:
+    req = (requested_lang or "").strip()
+    if not req or req in ("en-IN", "unknown", "auto"):
+        return infer_lang_from_text(question, default="en-IN")
+    return req
 
 
 @asynccontextmanager
@@ -159,7 +195,7 @@ async def _stream_answer_events(
     }
 
     if cached is not None:
-        ans_text = cached["answer"]
+        ans_text = sarvam.strip_citations_for_display(cached["answer"])
         _record_turn(session_id, question, ans_text)
         first_audio_ms: float | None = None
         if cached.get("audio_b64"):
@@ -282,7 +318,7 @@ async def _stream_answer_events(
     finally:
         await asyncio.gather(producer_task, tts_task, return_exceptions=False)
 
-    ans_text = "".join(full_tokens).strip()
+    ans_text = sarvam.strip_citations_for_display("".join(full_tokens).strip())
     _record_turn(session_id, question, ans_text)
 
     if use_answer_cache and ans_text and not sarvam.is_mock():
@@ -396,14 +432,16 @@ class TextQ(BaseModel):
 
 
 @app.post("/ask-text-stream")
-async def ask_text_stream(q: TextQ):
+async def ask_text_stream(request: Request, q: TextQ):
+    _check_rate_limit(request)
     clean_q = q.question.strip()
     if not clean_q:
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
+    lang = _resolve_text_lang(clean_q, q.language_code)
 
     async def gen() -> AsyncIterator[bytes]:
         try:
-            async for ev in _stream_answer_events(clean_q, q.language_code, session_id=q.session_id):
+            async for ev in _stream_answer_events(clean_q, lang, session_id=q.session_id):
                 yield _ndjson(ev)
         except sarvam.SarvamAPIError as exc:
             yield _ndjson({"type": "error", "detail": str(exc)})
@@ -413,12 +451,16 @@ async def ask_text_stream(q: TextQ):
 
 @app.post("/ask-stream")
 async def ask_stream(
+    request: Request,
     file: UploadFile = File(...),
     session_id: str = Form("default"),
 ):
+    _check_rate_limit(request)
     audio = await file.read()
     if not audio:
         raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio file too large (max 5 MB).")
 
     async def gen() -> AsyncIterator[bytes]:
         try:
@@ -471,10 +513,10 @@ def answer(
     except sarvam.SarvamAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    ans_text = llm["text"]
+    ans_text = sarvam.strip_citations_for_display(llm["text"])
     _record_turn(session_id, clean_q, ans_text)
 
-    tts_lang = lang if lang and lang != "unknown" else "en-IN"
+    tts_lang = _resolve_text_lang(clean_q, lang)
     tts = {"audio_b64": "", "latency_ms": 0, "cached": False}
     if use_tts:
         try:
@@ -511,8 +553,10 @@ def answer(
 
 
 @app.post("/ask-text")
-def ask_text(q: TextQ):
-    return answer(q.question, q.language_code, session_id=q.session_id, use_tts=q.use_tts)
+def ask_text(request: Request, q: TextQ):
+    _check_rate_limit(request)
+    lang = _resolve_text_lang(q.question, q.language_code)
+    return answer(q.question, lang, session_id=q.session_id, use_tts=q.use_tts)
 
 
 @app.post("/reset-session")
@@ -523,12 +567,16 @@ def reset_session(session_id: str = Form("default")):
 
 @app.post("/ask")
 async def ask(
+    request: Request,
     file: UploadFile = File(...),
     session_id: str = Form("default"),
 ):
+    _check_rate_limit(request)
     audio = await file.read()
     if not audio:
         raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio file too large (max 5 MB).")
 
     try:
         stt = await sarvam.async_transcribe(

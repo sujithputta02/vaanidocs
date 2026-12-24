@@ -1,0 +1,31 @@
+id,lang,question,expected_source,expected_fact
+1,en,What is the last date to pay exam fees without fine?,sample-college-rules.md,15 January 2027
+2,en,How much attendance do I need to write exams?,sample-college-rules.md,75 percent
+3,en,When does the hostel gate close?,sample-college-rules.md,10:30 PM
+4,en,How many library books can I borrow?,sample-college-rules.md,four books
+5,en,What is the late fee for exam fees and until when?,sample-college-rules.md,500 rupees 22 January 2027
+6,en,What are the hostel mess breakfast and dinner timings?,hostel-mess.md,7:30 9:00 AM
+7,en,Who is allotted single rooms in the hostel?,hostel-mess.md,final-year students
+8,en,What is the minimum CGPA and deadline to register for campus placements?,placement-cell.md,6.0 31 December 2026
+9,en,How much does revaluation cost per subject?,exam-notifications.md,750 rupees
+10,en,What is the price of biryani in the college canteen?,UNANSWERABLE,not in documents
+11,hinglish,Exam fees bharne ki last date kya hai bina fine ke?,sample-college-rules.md,15 January 2027
+12,hinglish,Attendance kitni chahiye exam ke liye?,sample-college-rules.md,75 percent
+13,hinglish,Hostel gate kitne baje band hota hai?,sample-college-rules.md,10:30 PM
+14,hinglish,Library se kitni books mil sakti hain?,sample-college-rules.md,four books
+15,hinglish,Scholarship ke liye kab apply karna hai?,sample-college-rules.md,1 February 2027
+16,hinglish,Mess me nashta aur dinner kitne baje milta hai?,hostel-mess.md,7:30 9:00 AM
+17,hinglish,Overnight chutti ke liye permission kab leni padti hai?,hostel-mess.md,warden approval one day
+18,hinglish,Placement registration ki last date kya hai?,placement-cell.md,31 December 2026
+19,hinglish,Hall ticket kab milega exam se pehle?,exam-notifications.md,seven days
+20,hinglish,Gym membership ka monthly charge kitna hai?,UNANSWERABLE,not in documents
+21,tenglish,Exam fees last date eppudu fine lekunda?,sample-college-rules.md,15 January 2027
+22,tenglish,Attendance entha percent undali exams rayalante?,sample-college-rules.md,75 percent
+23,tenglish,Hostel gate enni gantalaki close chestaru?,sample-college-rules.md,10:30 PM
+24,tenglish,Library nunchi enni books teesukovachu?,sample-college-rules.md,four books
+25,tenglish,Scholarship ki CGPA entha undali full waiver ki?,sample-college-rules.md,CGPA above 9.0
+26,tenglish,Hostel lo tiffin timing eppudu untundi?,hostel-mess.md,7:30 9:00 AM
+27,tenglish,Room allotment eppudu open chestaru next year ki?,hostel-mess.md,1 March 2027
+28,tenglish,Final semester internship minimum enni weeks undali?,placement-cell.md,twelve weeks
+29,tenglish,Revaluation fee entha per subject and photocopy cost entha?,exam-notifications.md,750 rupees 300 rupees
+30,tenglish,College bus pass fee entha per semester?,UNANSWERABLE,not in documents

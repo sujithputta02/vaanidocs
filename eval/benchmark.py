@@ -49,6 +49,9 @@ BENCH_QUESTIONS = [
     ("tenglish", "te-IN", "Exam fees last date eppudu fine lekunda?"),
     ("tenglish", "te-IN", "Scholarship ki CGPA entha undali full waiver ki?"),
     ("tenglish", "te-IN", "Revaluation fee entha per subject?"),
+    ("kanglish", "kn-IN", "Exam fees katbeku last date yavaga, fine illa de?"),
+    ("kanglish", "kn-IN", "Attendance eshtu percent beku exam bareyoke?"),
+    ("kanglish", "kn-IN", "Hostel gate eshtu gantege close aagutte?"),
 ]
 
 

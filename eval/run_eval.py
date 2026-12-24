@@ -38,18 +38,45 @@ REFUSAL_MARKERS = (
     "nahi mila",
     "ledu",
     "levu",
+    "illa",
+    "gottilla",
+    "mahiti illa",
+    "sigodilla",
+    "ಇಲ್ಲ",
+    "ಗೊತ್ತಿಲ್ಲ",
     "[none]",
 )
 
+# Number & comparison equivalents so natural code-mixed answers aren't miscounted.
+TOKEN_EQUIV: dict[str, tuple[str, ...]] = {
+    "one": ("1", "ondu", "ek", "okati", "ಒಂದು"),
+    "two": ("2", "eradu", "do", "rendu", "ಎರಡು"),
+    "three": ("3", "mooru", "teen", "moodu", "ಮೂರು"),
+    "four": ("4", "naalku", "nalku", "chaar", "char", "naalugu", "ನಾಲ್ಕು"),
+    "five": ("5", "aidu", "paanch", "aidu", "ಐದು"),
+    "seven": ("7", "eelu", "elu", "saat", "edu", "ಏಳು"),
+    "ten": ("10", "hattu", "das", "padi", "ಹತ್ತು"),
+    "twelve": ("12", "hanneradu", "barah", "pannendu", "ಹನ್ನೆರಡು"),
+    "fourteen": ("14", "hadinaalku", "chaudah", "padnalugu", "ಹದಿನಾಲ್ಕು"),
+    "above": ("mele", "paina", "upar", "more than", ">", "ಮೇಲೆ"),
+    "days": ("day", "dina", "dinagalu", "din", "rojulu", "roju", "ದಿನ"),
+}
 
-def _fact_present(expected_fact: str, text: str) -> bool:
+
+def _fact_present(expected_fact: str, text: str, normalized: bool = False) -> bool:
     hay = text.lower()
     tokens = [w.lower() for w in expected_fact.split() if len(w) > 1]
     if not tokens:
         return True
-    # Check up to first 3 informative tokens appear in the retrieved/answer text.
     check = tokens[:3]
-    return all(t in hay for t in check)
+    for t in check:
+        if t in hay:
+            continue
+        if normalized and t in TOKEN_EQUIV:
+            if any(alt in hay for alt in TOKEN_EQUIV[t]):
+                continue
+        return False
+    return True
 
 
 def _looks_like_refusal(answer: str) -> bool:
@@ -133,9 +160,9 @@ def run_eval(live: bool = False, write_md: bool = True) -> dict:
             details.append({"id": r["id"], "lang": lang, "type": "unanswerable", "ok": ref_ok, "q": q, "note": status})
         else:
             hit = any(h["source"] == expected_src for h in top)
-            fact_ok = any(_fact_present(expected_fact, h["text"]) for h in top)
+            fact_ok = any(_fact_present(expected_fact, h["text"], normalized=True) for h in top)
             if use_live:
-                ans_grounded = hit and _fact_present(expected_fact, llm_ans)
+                ans_grounded = hit and _fact_present(expected_fact, llm_ans, normalized=True)
             else:
                 ans_grounded = hit and fact_ok
             hits += int(hit)

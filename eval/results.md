@@ -3,17 +3,17 @@
 - **Date:** 2026-12-24
 - **Eval mode:** `live-llm`
 - **Retrieval backend:** `bm25`
-- **Questions:** 30 (27 answerable, 3 unanswerable)
+- **Questions:** 40 (36 answerable, 4 unanswerable)
 
 ## Aggregate Metrics
 
 | Metric | Score | Value |
 |---|---:|---:|
-| Retrieval hit-rate (top-4) | 27/27 | 100.0% |
-| Grounded-answer rate | 25/27 | 92.6% |
-| Refusal correctness | 3/3 | 100.0% |
-| Median retrieval latency | — | 0.17 ms |
-| Median LLM latency (Sarvam-105B) | — | 360.5 ms |
+| Retrieval hit-rate (top-4) | 36/36 | 100.0% |
+| Grounded-answer rate | 34/36 | 94.4% |
+| Refusal correctness | 4/4 | 100.0% |
+| Median retrieval latency | — | 0.02 ms |
+| Median LLM latency (Sarvam-105B) | — | 364.5 ms |
 
 ## Breakdown by Language Mix
 
@@ -22,6 +22,7 @@
 | en | 9/9 | 9/9 | 1/1 |
 | hinglish | 9/9 | 8/9 | 1/1 |
 | tenglish | 9/9 | 8/9 | 1/1 |
+| kanglish | 9/9 | 9/9 | 1/1 |
 
 ## Failures / Notes
 

@@ -42,3 +42,16 @@
 | TTS Total | 1934.7 | 2815.7 |
 | **First-audio (E2E)** | **929.8** | **1003.6** |
 | **Total completion (E2E)** | **2403.1** | **3323.3** |
+
+## stream-conversations-n13 (`model=sarvam-105b-conversations`, `mode=stream`, `n=13`, cache-hit rate=0%)
+
+| Stage | p50 (ms) | p95 (ms) |
+|---|---:|---:|
+| STT (`saaras:v3` codemix) | 368.0 | 831.6 |
+| Retrieval (BM25 + glossary) | 0.1 | 0.2 |
+| LLM TTFT | 182.0 | 318.0 |
+| LLM Total | 260.0 | 357.9 |
+| TTS First-byte (`bulbul:v3`) | 402.4 | 595.6 |
+| TTS Total | 2547.4 | 3201.2 |
+| **First-audio (E2E)** | **1045.5** | **1473.9** |
+| **Total completion (E2E)** | **3146.3** | **4023.1** |

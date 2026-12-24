@@ -29,3 +29,13 @@ id,lang,question,expected_source,expected_fact
 28,tenglish,Final semester internship minimum enni weeks undali?,placement-cell.md,twelve weeks
 29,tenglish,Revaluation fee entha per subject and photocopy cost entha?,exam-notifications.md,750 rupees 300 rupees
 30,tenglish,College bus pass fee entha per semester?,UNANSWERABLE,not in documents
+31,kanglish,"Exam fees katbeku last date yavaga, fine illa de?",sample-college-rules.md,15 January 2027
+32,kanglish,Attendance eshtu percent beku exam bareyoke?,sample-college-rules.md,75 percent
+33,kanglish,Hostel gate eshtu gantege close aagutte?,sample-college-rules.md,10:30 PM
+34,kanglish,"Library nalli eshtu books sigutte, eshtu dina?",sample-college-rules.md,four books fourteen days
+35,kanglish,Scholarship ge CGPA eshtu beku full waiver ge?,sample-college-rules.md,CGPA above 9.0
+36,kanglish,Mess nalli tindi mattu oota yavaga sigutte?,hostel-mess.md,7:30 9:00 AM
+37,kanglish,Room allotment yavaga open aagutte next year ge?,hostel-mess.md,1 March 2027
+38,kanglish,Placement registration last date yavaga?,placement-cell.md,31 December 2026
+39,kanglish,Revaluation fee eshtu per subject?,exam-notifications.md,750 rupees
+40,kanglish,College gym membership fee eshtu per month?,UNANSWERABLE,not in documents

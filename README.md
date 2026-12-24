@@ -1,6 +1,6 @@
 # VaaniDocs — Indic Voice RAG on Sarvam AI
 
-Ask questions about documents **by voice in Telugu, Hindi, English, or code-mixed speech** (Hinglish/Tenglish), and get concise, cited, spoken answers grounded in your corpus — built end-to-end on Sarvam AI's stack.
+Ask questions about documents **by voice in Kannada, Telugu, Hindi, English, or code-mixed speech** (Kanglish/Tenglish/Hinglish), and get concise, cited, spoken answers grounded in your corpus — built end-to-end on Sarvam AI's stack.
 
 > **Demo:** _Add a 2-minute screen-recording GIF/screenshot here after recording `DEMO_SCRIPT.md`._
 > `![VaaniDocs Demo](docs/demo-placeholder.gif)`
@@ -44,15 +44,22 @@ Indian students don't speak pure textbook English or pure Telugu/Hindi — they 
 
 10 English, 10 Hinglish, and 10 Tenglish questions across all 4 corpus documents (`sample-college-rules.md`, `hostel-mess.md`, `placement-cell.md`, `exam-notifications.md`), including 3 unanswerable refusal tests.
 
-Measured on **2026-12-24** via `python -m eval.run_eval --live` (`bm25` retrieval, 30 questions):
+Measured on **2026-12-24** via `python -m eval.run_eval --live` (`bm25` retrieval, **40 questions**: 10 EN, 10 Hinglish, 10 Tenglish, 10 Kanglish, including 4 unanswerable):
 
-| Model | Retrieval hit-rate | Grounded (strict match) | Refusals | Median LLM (non-stream) |
+| Model | Retrieval hit-rate | Grounded | Refusals | Median LLM (non-stream) |
 |---|---:|---:|---:|---:|
-| `sarvam-105b` (`reasoning_effort=low`) | 27/27 (100%) | 22/27 (81.5%) | 3/3 (100%) | 2207.5 ms |
-| **`sarvam-105b-conversations` (default)** | **27/27 (100%)** | **25/27 (92.6%)** | **3/3 (100%)** | **360.5 ms** |
+| `sarvam-105b` (30 Q, before Kanglish) | 27/27 (100%) | 22/27 (81.5%) | 3/3 (100%) | 2207.5 ms |
+| **`sarvam-105b-conversations` (40 Q, default)** | **36/36 (100%)** | **34/36 (94.4%)** | **4/4 (100%)** | **364.5 ms** |
 
-- **By language (`sarvam-105b-conversations`):** EN `9/9` grounded (`1/1` refusal), Hinglish `8/9` (`1/1` refusal), Tenglish `8/9` (`1/1` refusal).
+| Language | Hit-rate | Grounded | Refusal |
+|---|---:|---:|---:|
+| English (`en`) | 9/9 | 9/9 | 1/1 |
+| Hinglish (`hinglish`) | 9/9 | 8/9 | 1/1 |
+| Tenglish (`tenglish`) | 9/9 | 8/9 | 1/1 |
+| **Kanglish (`kanglish`)** | **9/9** | **9/9** | **1/1** |
+
 - Switch models anytime with `SARVAM_CHAT_MODEL=sarvam-105b` (or `sarvam-105b-conversations`).
+- **Kannada voice findings:** On 3 Kanglish clips, Saaras v3 `codemix` transcribed all 3 accurately in Kannada+English script (`kn-IN` `0.547` & `0.790` prob; one English-heavy query leaned `en-IN` `0.516`, now corrected by `infer_indic_lang` checking Unicode range `\u0C80-\u0CFF`). `n=13` voice benchmark hit **1045.5 ms p50 / 1473.9 ms p95** first-audio (Kanglish clips: `889 ms`, `1254 ms`, `900 ms`).
 
 ## Latency Benchmark (cache-cold, `n=10`, voice path)
 

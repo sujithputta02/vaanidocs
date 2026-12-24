@@ -259,3 +259,36 @@ def test_ask_text_stream_route_ndjson():
     done = events[-1]
     assert done["latency_ms"]["first_audio"] >= 0
     client.post("/reset-session", data={"session_id": "stream-test"})
+
+
+# ---------- Kanglish glossary, Indic script fallback & eval normalization ----------
+
+def test_expand_kanglish_adds_english_terms():
+    out = expand("Exam fees katbeku last date yavaga, fine illa de?")
+    assert "pay fee" in out
+    assert "when" in out
+    assert "not" in out
+    assert "available" in expand("Library nalli eshtu books sigutte?")
+    assert "time" in expand("Hostel gate eshtu gantege close aagutte?")
+
+
+def test_infer_indic_lang_fixes_codemix_en_in():
+    assert sarvam.infer_indic_lang("Attendance ಎಷ್ಟು percent ಬೇಕು?", "en-IN") == "kn-IN"
+    assert sarvam.infer_indic_lang("Exam fees ఎప్పుడు?", "en-IN") == "te-IN"
+    assert sarvam.infer_indic_lang("Hostel gate कितने बजे?", "en-IN") == "hi-IN"
+    assert sarvam.infer_indic_lang("Hostel gate close time?", "en-IN") == "en-IN"
+    assert sarvam.infer_indic_lang("already detected", "kn-IN") == "kn-IN"
+
+
+def test_strip_citations_skips_punctuation_only():
+    assert sarvam.strip_citations_for_tts("[sample-college-rules.md] ...") == ""
+    assert sarvam.strip_citations_for_tts("  . !  ") == ""
+
+
+def test_eval_normalized_kannada_numbers():
+    from eval.run_eval import _fact_present
+
+    assert _fact_present("four books", "Library nalli naalku books sigutte", normalized=True)
+    assert _fact_present("CGPA above 9.0", "CGPA 9.0 mele irabeku", normalized=True)
+    assert _fact_present("seven days", "eelu dina modalu", normalized=True)
+    assert not _fact_present("four books", "Library nalli eradu books", normalized=True)

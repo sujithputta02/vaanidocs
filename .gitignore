@@ -13,7 +13,8 @@ __pycache__/
 
 # Local caches & raw uploads
 .cache/
-eval/.live_cache.json
+eval/.live_cache*.json
+eval/.bench_runs.json
 docs/raw/*.pdf
 
 # OS / editors

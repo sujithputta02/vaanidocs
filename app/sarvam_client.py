@@ -193,14 +193,17 @@ def chat(
         json_body={
             "model": model,
             "temperature": 0.2,
-            "max_tokens": 220,
+            "max_tokens": 2500,
+            "reasoning_effort": "low",
             "messages": messages,
         },
         timeout=90,
     )
     out = r.json()
+    msg = out["choices"][0]["message"]
+    content = msg.get("content") or ""
     return {
-        "text": out["choices"][0]["message"]["content"].strip(),
+        "text": content.strip(),
         "usage": out.get("usage", {}),
         "latency_ms": round((time.perf_counter() - t0) * 1000),
     }

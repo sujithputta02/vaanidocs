@@ -44,28 +44,30 @@ Indian students don't speak pure textbook English or pure Telugu/Hindi — they 
 
 10 English, 10 Hinglish, and 10 Tenglish questions across all 4 corpus documents (`sample-college-rules.md`, `hostel-mess.md`, `placement-cell.md`, `exam-notifications.md`), including 3 unanswerable refusal tests.
 
-Measured on **2026-12-24** via `python -m eval.run_eval` (offline retrieval mode, `bm25` backend):
+Measured on **2026-12-24** via `python -m eval.run_eval --live` (`sarvam-105b`, `reasoning_effort="low"`, `max_tokens=2500`, `bm25` retrieval):
 
 | Metric | Score | Value |
 |---|---:|---:|
 | Retrieval hit-rate (top-4, answerable) | 27/27 | 100.0% |
-| Grounded-answer rate (fact in top-4) | 27/27 | 100.0% |
-| Refusal correctness (BM25 score `< 3.5` proxy) | 2/3 | 66.7% |
-| Median retrieval latency | — | 0.02 ms |
+| Grounded-answer rate (strict lexical match) | 22/27 | 81.5% |
+| Refusal correctness (live LLM) | 3/3 | 100.0% |
+| Median retrieval latency | — | 0.06 ms |
+| Median LLM latency (`sarvam-105b`) | — | 2207.5 ms |
 
-- **Known finding (honest failure):** Q30 (*"College bus pass fee entha per semester?"*, unanswerable) scored `5.364` in BM25 because generic words (`college`, `fee`, `per`, `semester`) overlap with exam/fee chunks. In live mode, Sarvam-105B's strict grounding prompt refuses instead of trusting the BM25 score alone.
-- Run `python -m eval.run_eval --live` with `SARVAM_API_KEY` set in `.env` to populate live Sarvam-105B grounding, refusal accuracy, and LLM latency in `eval/results.md`.
+- **EN:** `9/9` grounded, `1/1` refusal. **Hinglish:** `6/9` strict-match (`1/1` refusal). **Tenglish:** `7/9` strict-match (`1/1` refusal).
+- **Important finding on strict eval vs. real quality:** The 5 strict-match misses were mostly **correct answers written naturally in code-mixed wording** (e.g. `"chaar books"` vs `"four books"`, `"saat din pehle"` vs `"seven days"`, `"12 weeks"` vs `"twelve weeks"`, `"CGPA 9.0 paina undali"` vs `"CGPA above 9.0"`). See `eval/results.md` for full details.
+- **Engineering fix discovered live:** `sarvam-105b` spends 800–1024+ `reasoning_tokens` on constrained prompts; setting `max_tokens=220` or `1024` returned empty/truncated `content`. Bumping `max_tokens=2500` with `reasoning_effort="low"` resolved it cleanly.
 
 ## Latency & Cost Accounting
 
 Indicative per-query cost is computed in `app/sarvam_client.py` using public rates (`₹0.49/min` STT, `₹3.00/1k chars` TTS, `₹0.05/1k tokens` LLM):
 
-| Stage | Offline Measured | Live (run with key) | Cost Basis |
-|---|---:|---:|---|
-| Saaras v3 STT | — | TBD (`--live` / `/ask`) | ₹0.49 / min audio |
-| Retrieval (BM25 + glossary) | 0.02 ms median | — | ₹0 (local) |
-| Sarvam-105B LLM | — | TBD (`eval/results.md`) | ₹0.05 / 1k tokens |
-| Bulbul v3 TTS | — | TBD (cached after 1st hit) | ₹3.00 / 1k chars |
+| Stage | Live Measured | Cost Basis |
+|---|---:|---|
+| Saaras v3 STT (`mode=codemix`, `unknown`) | 860 ms (smoke test, `te-IN` 0.997) | ₹0.49 / min audio |
+| Retrieval (BM25 + glossary) | 0.06 ms median | ₹0 (local) |
+| Sarvam-105B LLM (`reasoning_effort=low`) | 2207.5 ms median | ₹0.05 / 1k tokens |
+| Bulbul v3 TTS (`speaker=shubh`) | 2198 ms (0 ms cached) | ₹3.00 / 1k chars |
 
 **Why BM25-only by default?** Installing `sentence-transformers` + PyTorch adds ~1.5 GB to the Docker image and pushes RAM near/over Render's 512 MB free tier. `app/retrieval.py` supports hybrid `0.5 * bm25_norm + 0.5 * cosine_norm` via `all-MiniLM-L6-v2` automatically when `numpy` and `sentence-transformers` are installed (and `DISABLE_EMBEDDINGS` is not `1`).
 

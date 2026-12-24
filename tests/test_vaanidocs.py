@@ -96,7 +96,7 @@ def test_chat_sends_both_auth_headers(monkeypatch):
         "usage": {"total_tokens": 120},
     }
     with patch("app.sarvam_client.httpx.post", return_value=fake_resp) as mock_post:
-        out = sarvam.chat("sys", "user", history=[{"role": "user", "content": "hi"}])
+        out = sarvam.chat("sys", "user", model="sarvam-105b", history=[{"role": "user", "content": "hi"}])
     assert "15 January 2027" in out["text"]
     headers = mock_post.call_args.kwargs["headers"]
     assert headers["api-subscription-key"] == "test-secret-key-xyz"
@@ -110,7 +110,7 @@ def test_http_403_redacts_key_and_raises(monkeypatch):
     monkeypatch.setenv("SARVAM_API_KEY", "super-secret-value")
     fake_resp = MagicMock()
     fake_resp.status_code = 403
-    fake_resp.json.return_value = {"error": {"message": "Invalid key super-secret-value"}}
+    fake_resp.text = '{"error": {"message": "Invalid key super-secret-value"}}'
     with patch("app.sarvam_client.httpx.post", return_value=fake_resp):
         with pytest.raises(sarvam.SarvamAPIError) as exc_info:
             sarvam.transcribe(b"audio", "q.wav")
@@ -180,7 +180,7 @@ def test_ask_text_empty_rejected():
 
 def test_ask_audio_route_mocked():
     client = TestClient(main.app)
-    with patch("app.main.sarvam.transcribe", return_value={"transcript": "Hostel gate kitne baje band hota hai?", "language_code": "hi-IN", "latency_ms": 210}), \
+    with patch("app.main.sarvam.async_transcribe", return_value={"transcript": "Hostel gate kitne baje band hota hai?", "language_code": "hi-IN", "latency_ms": 210}), \
          patch("app.main.sarvam.chat", return_value={"text": "10:30 PM [sample-college-rules.md]", "usage": {"total_tokens": 40}, "latency_ms": 150}), \
          patch("app.main.sarvam.synthesize", return_value={"audio_b64": "BBBB", "latency_ms": 95, "cached": False}):
         r = client.post("/ask", files={"file": ("q.webm", b"x" * 64000, "audio/webm")})
@@ -204,3 +204,58 @@ def test_ingest_pdf_split_and_chunk():
     chunks = ingest_pdf.chunk_body(sections[0][1], max_chars=400)
     assert len(chunks) >= 2
     assert all(len(c) <= 400 for c in chunks)
+
+
+# ---------- Streaming sentence buffer, citation stripping, cache, stream route ----------
+
+def test_sentence_buffer_handles_decimals_and_splits():
+    sb = sarvam.SentenceBuffer(min_chars=10)
+    # Flushes sentence 1 immediately on terminal period without splitting at "9.0".
+    assert sb.push("Minimum CGPA is 9.0 for full waiver.") == ["Minimum CGPA is 9.0 for full waiver."]
+    assert sb.push(" Apply before 28 Feb. ") == ["Apply before 28 Feb."]
+    assert sb.push("Gate closes at 10:30 PM") == []
+    assert sb.flush() == ["Gate closes at 10:30 PM"]
+
+
+def test_strip_citations_for_tts():
+    assert sarvam.strip_citations_for_tts("15 January 2027. [sample-college-rules.md]") == "15 January 2027."
+    assert sarvam.strip_citations_for_tts("Not in docs. [none]") == "Not in docs."
+
+
+def test_answer_cache_normalization():
+    main._ANSWER_CACHE.clear()
+    main._cache_set("Exam fees last date eppudu?", "sarvam-105b-conversations", {"answer": "15 Jan", "audio_b64": ""})
+    hit = main._cache_get("  exam fees last date eppudu  ", "sarvam-105b-conversations")
+    assert hit is not None
+    assert hit["answer"] == "15 Jan"
+    assert main._cache_get("exam fees last date eppudu", "sarvam-105b") is None
+    main._ANSWER_CACHE.clear()
+
+
+def test_ask_text_stream_route_ndjson():
+    import json
+
+    async def fake_llm(*args, **kwargs):
+        for tok in ("Hostel gate closes at 10:30 PM. ", "[sample-college-rules.md]"):
+            yield tok
+
+    async def fake_tts(*args, **kwargs):
+        yield b"FAKE_MP3_BYTES"
+
+    client = TestClient(main.app)
+    with patch("app.main.sarvam.async_chat_stream", side_effect=fake_llm), \
+         patch("app.main.sarvam.async_synthesize_stream", side_effect=fake_tts):
+        r = client.post(
+            "/ask-text-stream",
+            json={"question": "Hostel gate close time?", "language_code": "en-IN", "session_id": "stream-test"},
+        )
+    assert r.status_code == 200
+    events = [json.loads(line) for line in r.text.strip().splitlines() if line.strip()]
+    types = [e["type"] for e in events]
+    assert "meta" in types
+    assert "token" in types
+    assert "audio" in types
+    assert types[-1] == "done"
+    done = events[-1]
+    assert done["latency_ms"]["first_audio"] >= 0
+    client.post("/reset-session", data={"session_id": "stream-test"})

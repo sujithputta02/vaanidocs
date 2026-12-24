@@ -44,30 +44,37 @@ Indian students don't speak pure textbook English or pure Telugu/Hindi — they 
 
 10 English, 10 Hinglish, and 10 Tenglish questions across all 4 corpus documents (`sample-college-rules.md`, `hostel-mess.md`, `placement-cell.md`, `exam-notifications.md`), including 3 unanswerable refusal tests.
 
-Measured on **2026-12-24** via `python -m eval.run_eval --live` (`sarvam-105b`, `reasoning_effort="low"`, `max_tokens=2500`, `bm25` retrieval):
+Measured on **2026-12-24** via `python -m eval.run_eval --live` (`bm25` retrieval, 30 questions):
 
-| Metric | Score | Value |
-|---|---:|---:|
-| Retrieval hit-rate (top-4, answerable) | 27/27 | 100.0% |
-| Grounded-answer rate (strict lexical match) | 22/27 | 81.5% |
-| Refusal correctness (live LLM) | 3/3 | 100.0% |
-| Median retrieval latency | — | 0.06 ms |
-| Median LLM latency (`sarvam-105b`) | — | 2207.5 ms |
+| Model | Retrieval hit-rate | Grounded (strict match) | Refusals | Median LLM (non-stream) |
+|---|---:|---:|---:|---:|
+| `sarvam-105b` (`reasoning_effort=low`) | 27/27 (100%) | 22/27 (81.5%) | 3/3 (100%) | 2207.5 ms |
+| **`sarvam-105b-conversations` (default)** | **27/27 (100%)** | **25/27 (92.6%)** | **3/3 (100%)** | **360.5 ms** |
 
-- **EN:** `9/9` grounded, `1/1` refusal. **Hinglish:** `6/9` strict-match (`1/1` refusal). **Tenglish:** `7/9` strict-match (`1/1` refusal).
-- **Important finding on strict eval vs. real quality:** The 5 strict-match misses were mostly **correct answers written naturally in code-mixed wording** (e.g. `"chaar books"` vs `"four books"`, `"saat din pehle"` vs `"seven days"`, `"12 weeks"` vs `"twelve weeks"`, `"CGPA 9.0 paina undali"` vs `"CGPA above 9.0"`). See `eval/results.md` for full details.
-- **Engineering fix discovered live:** `sarvam-105b` spends 800–1024+ `reasoning_tokens` on constrained prompts; setting `max_tokens=220` or `1024` returned empty/truncated `content`. Bumping `max_tokens=2500` with `reasoning_effort="low"` resolved it cleanly.
+- **By language (`sarvam-105b-conversations`):** EN `9/9` grounded (`1/1` refusal), Hinglish `8/9` (`1/1` refusal), Tenglish `8/9` (`1/1` refusal).
+- Switch models anytime with `SARVAM_CHAT_MODEL=sarvam-105b` (or `sarvam-105b-conversations`).
 
-## Latency & Cost Accounting
+## Latency Benchmark (cache-cold, `n=10`, voice path)
 
-Indicative per-query cost is computed in `app/sarvam_client.py` using public rates (`₹0.49/min` STT, `₹3.00/1k chars` TTS, `₹0.05/1k tokens` LLM):
+Measured via `python -m eval.benchmark` on 10 fixed voice clips (4 EN, 3 Hinglish, 3 Tenglish). Full table in [eval/latency.md](eval/latency.md).
 
-| Stage | Live Measured | Cost Basis |
-|---|---:|---|
-| Saaras v3 STT (`mode=codemix`, `unknown`) | 860 ms (smoke test, `te-IN` 0.997) | ₹0.49 / min audio |
-| Retrieval (BM25 + glossary) | 0.06 ms median | ₹0 (local) |
-| Sarvam-105B LLM (`reasoning_effort=low`) | 2207.5 ms median | ₹0.05 / 1k tokens |
-| Bulbul v3 TTS (`speaker=shubh`) | 2198 ms (0 ms cached) | ₹3.00 / 1k chars |
+| Stage | Baseline batch `sarvam-105b` (p50 / p95) | Stream `sarvam-105b` (p50 / p95) | **Stream `sarvam-105b-conversations` (p50 / p95)** |
+|---|---:|---:|---:|
+| STT (`saaras:v3` codemix) | 451.0 / 499.6 ms | 368.0 / 413.8 ms | **355.0 / 401.6 ms** |
+| Retrieval (BM25 + glossary) | 0.2 / 0.3 ms | 0.1 / 0.2 ms | **0.1 / 0.2 ms** |
+| LLM TTFT | 1923.5 / 2858.2 ms | 4034.3 / 7284.1 ms | **148.0 / 189.6 ms** |
+| LLM Total | 1923.5 / 2858.2 ms | 4052.8 / 7284.1 ms | **208.2 / 257.3 ms** |
+| TTS First-byte (`bulbul:v3`) | 1552.5 / 2343.7 ms | 392.6 / 667.1 ms | **400.9 / 487.4 ms** |
+| TTS Total | 1552.5 / 2343.7 ms | 1254.0 / 2324.9 ms | **1934.7 / 2815.7 ms** |
+| **First-audio (E2E)** | **4148.1 / 5306.8 ms** | 4967.6 / 7633.8 ms | **929.8 / 1003.6 ms** |
+| **Total completion (E2E)** | **4148.1 / 5306.8 ms** | 5948.2 / 7896.0 ms | **2403.1 / 3323.3 ms** |
+
+- **4.5× speedup** on time-to-first-audio (**4148.1 ms → 929.8 ms p50**, **1003.6 ms p95**).
+- **Streaming STT note:** A WebSocket prototype (`wss://api.sarvam.ai/speech-to-text/ws`) is behind `SARVAM_STT_STREAM=1` (requires optional `websockets` package). Batch REST remains default because it has consistent ~355 ms p50 latency for short 2–5 s queries with zero extra dependencies.
+
+## Cost Accounting
+
+Indicative per-query cost is computed in `app/sarvam_client.py` using public rates (`₹0.49/min` STT, `₹3.00/1k chars` TTS, `₹0.05/1k tokens` LLM). Repeated sentences hit the disk TTS cache (`0 ms`, `₹0`), and repeated transcripts hit the TTL answer cache (`ANSWER_CACHE_TTL_SECONDS=300`).
 
 **Why BM25-only by default?** Installing `sentence-transformers` + PyTorch adds ~1.5 GB to the Docker image and pushes RAM near/over Render's 512 MB free tier. `app/retrieval.py` supports hybrid `0.5 * bm25_norm + 0.5 * cosine_norm` via `all-MiniLM-L6-v2` automatically when `numpy` and `sentence-transformers` are installed (and `DISABLE_EMBEDDINGS` is not `1`).
 

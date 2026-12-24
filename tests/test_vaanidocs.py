@@ -1,0 +1,206 @@
+"""Pytest suite for VaaniDocs (retrieval, expansion, cost, client, API, PDF ingest)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app import main, sarvam_client as sarvam  # noqa: E402
+from app.query_expand import expand  # noqa: E402
+from app.retrieval import Index, _normalize_scores  # noqa: E402
+from scripts import ingest_pdf  # noqa: E402
+
+
+# ---------- Query expansion ----------
+
+def test_expand_english_unchanged():
+    q = "What is the hostel gate timing?"
+    assert expand(q) == q
+
+
+def test_expand_tenglish_adds_english_terms():
+    out = expand("Exam fees last date eppudu?")
+    assert "when" in out
+    assert "last date" in out
+
+
+def test_expand_hinglish_adds_english_terms():
+    out = expand("Mess me nashta kitne baje milta hai?")
+    assert "breakfast" in out
+    assert "how many" in out
+    assert "time" in out
+
+
+def test_expand_deduplicates_repeated_terms():
+    out = expand("eppudu eppudu?")
+    # Should append the synonym group only once.
+    assert out.count("timing") == 1
+
+
+# ---------- Retrieval ----------
+
+def test_index_loads_all_docs_and_finds_sources():
+    idx = Index(enable_embeddings=False)
+    assert idx.n > 0
+    assert idx.mode == "bm25"
+
+    hits_exam = idx.search(expand("Exam fees last date eppudu?"), k=4)
+    assert any(h["source"] == "sample-college-rules.md" for h in hits_exam)
+
+    hits_mess = idx.search(expand("Mess me nashta kitne baje?"), k=4)
+    assert any(h["source"] == "hostel-mess.md" for h in hits_mess)
+
+    hits_place = idx.search(expand("placement registration CGPA deadline"), k=4)
+    assert any(h["source"] == "placement-cell.md" for h in hits_place)
+
+    hits_reval = idx.search(expand("revaluation fee per subject"), k=4)
+    assert any(h["source"] == "exam-notifications.md" for h in hits_reval)
+
+
+def test_index_empty_query():
+    idx = Index(enable_embeddings=False)
+    assert idx.search("   ") == []
+
+
+def test_normalize_scores():
+    assert _normalize_scores([]) == []
+    assert _normalize_scores([0.0, 0.0]) == [0.0, 0.0]
+    assert _normalize_scores([5.0, 5.0]) == [1.0, 1.0]
+    norm = _normalize_scores([2.0, 6.0, 10.0])
+    assert norm == [0.0, 0.5, 1.0]
+
+
+# ---------- Cost estimation ----------
+
+def test_est_cost_inr_calculation():
+    # 60s STT (0.49) + 1000 chars TTS (3.00) + 1000 tokens LLM (0.05) = 3.54
+    assert sarvam.est_cost_inr(60.0, 1000, 1000) == 3.54
+    assert sarvam.est_cost_inr(0.0, 0, 0) == 0.0
+    assert sarvam.est_cost_inr(-5.0, -100, -50) == 0.0
+
+
+# ---------- Sarvam client (mocked HTTP) ----------
+
+def test_chat_sends_both_auth_headers(monkeypatch):
+    monkeypatch.setenv("SARVAM_API_KEY", "test-secret-key-xyz")
+    fake_resp = MagicMock()
+    fake_resp.status_code = 200
+    fake_resp.json.return_value = {
+        "choices": [{"message": {"content": "15 January 2027 [sample-college-rules.md]"}}],
+        "usage": {"total_tokens": 120},
+    }
+    with patch("app.sarvam_client.httpx.post", return_value=fake_resp) as mock_post:
+        out = sarvam.chat("sys", "user", history=[{"role": "user", "content": "hi"}])
+    assert "15 January 2027" in out["text"]
+    headers = mock_post.call_args.kwargs["headers"]
+    assert headers["api-subscription-key"] == "test-secret-key-xyz"
+    assert headers["Authorization"] == "Bearer test-secret-key-xyz"
+    body = mock_post.call_args.kwargs["json"]
+    assert body["model"] == "sarvam-105b"
+    assert len(body["messages"]) == 3  # system + 1 history + user
+
+
+def test_http_403_redacts_key_and_raises(monkeypatch):
+    monkeypatch.setenv("SARVAM_API_KEY", "super-secret-value")
+    fake_resp = MagicMock()
+    fake_resp.status_code = 403
+    fake_resp.json.return_value = {"error": {"message": "Invalid key super-secret-value"}}
+    with patch("app.sarvam_client.httpx.post", return_value=fake_resp):
+        with pytest.raises(sarvam.SarvamAPIError) as exc_info:
+            sarvam.transcribe(b"audio", "q.wav")
+    assert exc_info.value.status_code == 403
+    assert "super-secret-value" not in str(exc_info.value)
+    assert "[REDACTED]" in str(exc_info.value)
+
+
+def test_tts_uses_disk_cache(monkeypatch, tmp_path):
+    monkeypatch.setenv("SARVAM_API_KEY", "test-key")
+    monkeypatch.setattr(sarvam, "CACHE_DIR", tmp_path)
+    fake_resp = MagicMock()
+    fake_resp.status_code = 200
+    fake_resp.json.return_value = {"audios": ["UklGRg=="]}
+    with patch("app.sarvam_client.httpx.post", return_value=fake_resp) as mock_post:
+        first = sarvam.synthesize("hello", language_code="en-IN", speaker="shubh")
+        second = sarvam.synthesize("hello", language_code="en-IN", speaker="shubh")
+    assert first["cached"] is False
+    assert first["audio_b64"] == "UklGRg=="
+    assert second["cached"] is True
+    assert second["audio_b64"] == "UklGRg=="
+    assert mock_post.call_count == 1
+
+
+# ---------- API routes (Sarvam mocked) ----------
+
+def test_health_route():
+    client = TestClient(main.app)
+    r = client.get("/health")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["ok"] is True
+    assert data["chunks"] > 0
+    assert data["retrieval_mode"] in ("bm25", "hybrid")
+
+
+def test_ask_text_route_and_memory():
+    client = TestClient(main.app)
+    sid = "pytest-mem-session"
+    client.post("/reset-session", data={"session_id": sid})
+
+    with patch("app.main.sarvam.chat", return_value={"text": "15 Jan [sample-college-rules.md]", "usage": {"total_tokens": 50}, "latency_ms": 120}) as m_chat, \
+         patch("app.main.sarvam.synthesize", return_value={"audio_b64": "AAAA", "latency_ms": 80, "cached": False}):
+        for i in range(4):
+            r = client.post("/ask-text", json={"question": f"Exam fees q{i} eppudu?", "language_code": "te-IN", "session_id": sid})
+            assert r.status_code == 200
+            body = r.json()
+            assert body["detected_language"] == "te-IN"
+            assert body["audio_b64"] == "AAAA"
+            assert body["citations"]
+            assert body["latency_ms"]["llm"] == 120
+            assert body["latency_ms"]["tts"] == 80
+            assert body["est_cost_inr"] > 0
+            assert body["session_turns"] <= 3
+        # On 4th call, history passed to chat should be capped at last 3 turns (6 messages).
+        last_history = m_chat.call_args.kwargs["history"]
+        assert len(last_history) == 6
+
+    client.post("/reset-session", data={"session_id": sid})
+
+
+def test_ask_text_empty_rejected():
+    client = TestClient(main.app)
+    r = client.post("/ask-text", json={"question": "   "})
+    assert r.status_code == 400
+
+
+def test_ask_audio_route_mocked():
+    client = TestClient(main.app)
+    with patch("app.main.sarvam.transcribe", return_value={"transcript": "Hostel gate kitne baje band hota hai?", "language_code": "hi-IN", "latency_ms": 210}), \
+         patch("app.main.sarvam.chat", return_value={"text": "10:30 PM [sample-college-rules.md]", "usage": {"total_tokens": 40}, "latency_ms": 150}), \
+         patch("app.main.sarvam.synthesize", return_value={"audio_b64": "BBBB", "latency_ms": 95, "cached": False}):
+        r = client.post("/ask", files={"file": ("q.webm", b"x" * 64000, "audio/webm")})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["transcript"] == "Hostel gate kitne baje band hota hai?"
+    assert d["detected_language"] == "hi-IN"
+    assert d["latency_ms"]["stt"] == 210
+    assert d["est_cost_inr"] > 0
+
+
+# ---------- PDF ingestion helpers ----------
+
+def test_ingest_pdf_split_and_chunk():
+    sample = "1. Attendance\n" + ("Students must maintain 75 percent attendance. " * 25) + "\n\nHOSTEL RULES\nGate closes at 10:30 PM."
+    sections = ingest_pdf.split_into_sections(sample)
+    assert len(sections) == 2
+    assert sections[0][0] == "1. Attendance"
+    assert sections[1][0] == "Hostel Rules"
+
+    chunks = ingest_pdf.chunk_body(sections[0][1], max_chars=400)
+    assert len(chunks) >= 2
+    assert all(len(c) <= 400 for c in chunks)
